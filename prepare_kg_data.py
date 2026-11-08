@@ -307,10 +307,8 @@ def create_laptop_nodes(specs):
                 # GPU / graphics behaviour
                 "graphics_type": clean_text(row.get("Graphics Type")),
 
-                """
-                OS detail kept on Laptop because architecture is incomplete in
-                the scraped dataset and can vary independently of the OS node.
-                """
+                # OS detail kept on Laptop because architecture is incomplete in
+                # the scraped dataset and can vary independently of the OS node.
                 "os_architecture": clean_text(
                     row.get("Operating System Architecture")
                 ),
