@@ -9,7 +9,7 @@ Rather than assigning every laptop a single generic review rating, the system es
 **Project scope:** 30 laptops and 6,000 customer reviews in the research dataset; 24 stored canonical experience aspects, of which 23 are currently selectable for recommendation. These data and model files are **not included** in this source-only release.
 
 > **Live demo:** [Open the deployed laptop recommendation website](https://laptop-recommendation-frontend.onrender.com). The deployed frontend requires a compatible populated Neo4j database.
-> **Trained ATE/ABSA models:** *Google Drive download links to be added.* Each planned ZIP contains its respective `best_model/` export only.
+> **Trained ATE/ABSA models:** See the [model downloads and setup instructions](#2-offline-research-dependencies-and-trained-models).
 > **Screenshots:**
 > <img width="1882" height="1032" alt="image" src="https://github.com/user-attachments/assets/9b0ca67c-d22a-4073-89fe-e48fa5b44bae" />
 > <img width="1246" height="965" alt="image" src="https://github.com/user-attachments/assets/e62c3dc8-5867-4103-9de2-6546046c9953" />
@@ -216,6 +216,8 @@ See [Data collection instructions](docs/DATA_COLLECTION.md) for exact configurat
 
 ### 1. SemEval-2014 training data
 
+Install the offline dependencies in [step 2](#2-offline-research-dependencies-and-trained-models) before running preprocessing or training.
+
 The dataset is **not included** in this repository. Download `archive.zip` from the [Kaggle SemEval-2014 Task 4 dataset](https://www.kaggle.com/datasets/charitarth/semeval-2014-task-4-aspectbasedsentimentanalysis) used in this project. Its required CSV files are in the archive's top level. Copy **only** these two files into the existing `SemEval_2014_dataset/` placeholder:
 
 ```text
@@ -240,16 +242,16 @@ For model work, install the correct **PyTorch CPU/CUDA build** from the [officia
 python -m pip install -r requirements-ml.txt
 ```
 
-The author's development environment was **Python 3.11.0** with a CUDA-specific PyTorch build; the file intentionally does not force that GPU build on other computers. Dependency versions were transcribed from the author's local environment and have **not** been validated as a fresh cross-platform installation. See [Dependency notes](docs/DEPENDENCY_NOTES.md).
+The author's development environment was **Python 3.11.0** with a CUDA-specific PyTorch build. The requirements file includes Accelerate, which both training scripts need for Hugging Face `Trainer`, and lets you install PyTorch separately for your platform. See [Dependency notes](docs/DEPENDENCY_NOTES.md).
 
-The planned separately hosted archives are:
+Each Google Drive folder contains a file named `best_model.zip`. Download and extract each ZIP into its corresponding model directory:
 
-| Google Drive archive | Extracted path | Download |
+| Model | Extracted path | Download folder |
 |---|---|---|
-| `aspect_extraction.zip` | `aspect_extraction/best_model/` | [Aspect extraction best model](https://drive.google.com/drive/folders/1INEYwpwrYqCw5ks8sDdhQP5tYZE7KnJ-?usp=sharing) |
-| `aspect_sentiment.zip` | `aspect_sentiment/best_model/` | [Aspect sentiment best model](https://drive.google.com/drive/folders/1nGYaOyhrtXZxJSndjqfF2s4Cf5Py8nCp?usp=sharing) |
+| Aspect extraction (ATE) | `aspect_extraction/best_model/` | [Aspect extraction model](https://drive.google.com/drive/folders/1INEYwpwrYqCw5ks8sDdhQP5tYZE7KnJ-?usp=sharing) |
+| Aspect sentiment (ABSA) | `aspect_sentiment/best_model/` | [Aspect sentiment model](https://drive.google.com/drive/folders/1nGYaOyhrtXZxJSndjqfF2s4Cf5Py8nCp?usp=sharing) |
 
-Extract the actual `best_model/` folder under each parent; do **not** create an accidental nested `aspect_extraction/aspect_extraction/` path. Intermediate `checkpoint-*` folders are unnecessary for final inference. Once the training CSV exists, optional retraining entry points are `python ATE_train_model.py` and `python ABSA_train_model.py`; GPU resources and additional compatible Hugging Face training dependencies may be required.
+Check that each `best_model/` directory directly contains `config.json`, model weights, and tokenizer files. Intermediate `checkpoint-*` directories are unnecessary for inference. From the repository root, run `python ATE_ABSA_Pipeline.py` without arguments to load both exports and run the built-in examples. Once the training CSV exists, `python ATE_train_model.py` and `python ABSA_train_model.py` retrain and replace their corresponding saved exports.
 
 ### 3. Regenerate prediction, canonical aspect mapping and scoring artifacts
 
@@ -287,26 +289,26 @@ The project's existing laptop summary generation/import workflow operates **offl
 
 ## Testing and research scope
 
-To verify this source-only release, run the following commands:
+Install the [offline and backend Python requirements](docs/ENVIRONMENT_SETUP.md#1-local-windows-powershell-setup) and run `npm ci` in `frontend/` before testing. Run the following from the repository root:
 
 ```powershell
-python -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py
+python -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py tests/test_review_provenance.py
 cd frontend
 node test_display_all.mjs
-node test_supervisor_comparison.mjs
-node test_supervisor_four_refinements.mjs
+node test_laptop_comparison.mjs
+node test_comparison_radar_and_summary.mjs
 node test_summary_coverage.mjs
 npm run build
 ```
 
-During release integration, the Python regression suite reported 32 passed and 33 skipped, the Node frontend regression suites passed, and `npm ci` plus `npm run build` succeeded in the Windows working environment. Some summary tests are deliberately skipped when `recommendation_scores/laptop_aspect_scores.csv` is absent. Tests that need Neo4j, model weights, source data, or a deployed service cannot be exercised from a source-only clone. For supported development commands and prerequisites, see [Environment setup](docs/ENVIRONMENT_SETUP.md).
+The provenance tests use sample review files and require no saved checkpoints. The summary suite skips when `recommendation_scores/laptop_aspect_scores.csv` is absent. To verify the fixed thesis dataset itself, run `python tools/validate_final_data.py` with the complete validated private artifacts in place. For supported development commands and prerequisites, see [Environment setup](docs/ENVIRONMENT_SETUP.md).
 
 **Dataset and graph size in the validated private research artifacts:** 30 laptops; 6,000 review nodes; 24 stored aspect nodes; 720 laptop–aspect score relationships. The corrected final data and its audit record are held privately, not in this repository.
 
 ## Data availability and limitations
 
 - **SemEval-2014:** Obtain from the linked source, subject to its distribution terms. Only two CSVs are required by the project's existing preprocessing script.
-- **ATE and ABSA model weights:** To be hosted separately on Google Drive as the final `best_model/` exports.
+- **ATE and ABSA model weights:** Available separately on Google Drive as [final model exports](#2-offline-research-dependencies-and-trained-models).
 - **Laptop reviews and specifications:** The complete 30-laptop source datasets are excluded. Consequently, this repository alone does **not** reproduce the populated knowledge graph end-to-end.
 - **Neo4j credentials:** Never included. The website requires a populated graph supplied or reconstructed separately.
 - **Review provenance:** Full scraped consumer review text/evidence snippets are not published here; redistribution permissions must be checked before sharing them.

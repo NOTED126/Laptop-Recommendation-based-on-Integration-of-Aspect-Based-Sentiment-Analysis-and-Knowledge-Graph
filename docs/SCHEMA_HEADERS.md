@@ -9,6 +9,11 @@ uploaded project. No original customer review text or product data is included.
 Review Count,Brand,Model,Product,Date,Review
 ```
 
+`Review Count` must identify a unique review within its source file when preparing
+graph evidence. Inference preserves that identifier when filtering blank or
+duplicate review text. Inference on a custom CSV without `Review Count` uses the
+original one-based data row number.
+
 ## Raw aspect prediction CSV
 
 ```csv

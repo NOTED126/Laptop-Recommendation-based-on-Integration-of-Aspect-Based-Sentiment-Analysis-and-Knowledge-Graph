@@ -589,8 +589,10 @@ def process_review_file(
     reviews = reviews[reviews[column] != ""]
 
     before_dedup = len(reviews)
-    reviews = reviews.drop_duplicates(subset=[column], keep="first").reset_index(drop=True)
+    reviews = reviews.drop_duplicates(subset=[column], keep="first")
     removed_duplicates = before_dedup - len(reviews)
+    # Evidence preparation joins to Review Count in the original CSV.
+    source_ids = df["Review Count"].tolist() if "Review Count" in df else range(1, len(df) + 1)
 
     print(f"\nProcessing: {csv_path.name}")
     print(f"Laptop: {laptop}")
@@ -599,10 +601,10 @@ def process_review_file(
     raw_rows = []
     review_level_rows = []
 
-    for row_number, review_text in enumerate(reviews[column], start=1):
+    for processed_count, (source_index, review_text) in enumerate(reviews[column].items(), start=1):
         predictions = process_review(
             review_text,
-            row_number,
+            source_ids[source_index],
             aspect_model,
             aspect_tokenizer,
             sentiment_model,
@@ -622,8 +624,8 @@ def process_review_file(
             row["source_file"] = csv_path.name
         review_level_rows.extend(collapsed)
 
-        if row_number % 25 == 0 or row_number == len(reviews):
-            print(f"  Processed {row_number}/{len(reviews)} reviews")
+        if processed_count % 25 == 0 or processed_count == len(reviews):
+            print(f"  Processed {processed_count}/{len(reviews)} reviews")
 
     return pd.DataFrame(raw_rows), pd.DataFrame(review_level_rows)
 

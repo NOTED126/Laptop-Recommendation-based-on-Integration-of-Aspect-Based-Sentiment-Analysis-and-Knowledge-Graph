@@ -1,4 +1,4 @@
-# Review Evidence Extension
+# Review Evidence
 
 This stage adds individual review provenance to the existing thesis knowledge
 graph without changing the recommendation score.
@@ -15,13 +15,13 @@ graph without changing the recommendation score.
 
 `Review -> MENTIONS -> Aspect` is the explainability/provenance layer.
 
-## Input integrity found in the supplied data
+## Validated thesis dataset
 
-The uploaded data contains:
+The validated private dataset contains:
 
 - 6,000 original reviews across 30 laptop CSV files
 - 15,943 canonical review-aspect records
-- 5,198 reviews with at least one canonical experience-aspect record
+- 5,083 reviews with at least one canonical experience-aspect record
 
 Every canonical review-aspect record joins to its original review using:
 
@@ -34,15 +34,12 @@ with zero missing joins.
 The source `laptop` value also matches the original review `Product` value
 exactly for all joined records.
 
-## Step 1
+## Step 1: Prepare evidence
 
-Copy the three scripts into:
-
-```text
-knowledge_graph/scripts/
-```
-
-Then prepare review evidence:
+From the repository root, run the script after restoring the original review CSVs,
+the v3 canonical review-level CSV, and the prepared `knowledge_graph/data/laptops.csv`.
+See [Prepare and populate Neo4j](README.md#4-prepare-and-populate-neo4j) for the
+preceding steps.
 
 ```powershell
 python knowledge_graph/scripts/prepare_review_evidence.py
@@ -96,10 +93,6 @@ This extension does not change:
 
 It only adds traceable source review evidence.
 
-After this graph layer passes verification, add an API endpoint such as:
-
-```text
-GET /api/laptops/{laptop_id}/aspects/{aspect_id}/evidence
-```
-
-and then expose selected review snippets in the frontend.
+The backend exposes the evidence through
+`GET /api/laptops/{laptop_id}/aspects/{aspect_id}/evidence`. The frontend uses
+this endpoint to display source review snippets.

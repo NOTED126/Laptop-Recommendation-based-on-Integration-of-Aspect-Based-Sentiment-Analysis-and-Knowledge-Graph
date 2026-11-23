@@ -32,7 +32,7 @@ python -m pip install -r requirements-ml.txt
 python -m pip check
 ```
 
-These versions are transcribed from the installed package list. They are **not** verified as a clean, fully compatible installation on all platforms. In particular, Hugging Face `Trainer` can request additional integration dependencies (such as `accelerate`), which did **not** appear in the provided environment export. If training reports a missing optional integration, install the version it requests and document the change. The author’s historical training metrics should not be presumed reproducible from dependency versions alone.
+The offline requirements include `accelerate>=1.1.0` for Hugging Face `Trainer`, which both training scripts use. This file is not a complete environment lockfile. Reproducing the historical training results also depends on the model inputs, training settings, and compute environment.
 
 ### Install the API dependencies (same environment or a separate backend venv)
 
@@ -83,14 +83,14 @@ python Data_preprocessing.py
 
 ## 3. Place the final trained models (external Google Drive archives)
 
-The author intends to supply two downloadable ZIP files, each containing **only** its respective `best_model/` directory:
+Download `best_model.zip` from each of the two folders listed in the [main README](../README.md#2-offline-research-dependencies-and-trained-models). Extract the ATE and ABSA files so the model exports sit in these paths:
 
 ```text
 aspect_extraction/best_model/
 aspect_sentiment/best_model/
 ```
 
-**Google Drive links pending.** Do not add model ZIPs, weights, or checkpoint directories to GitHub. `best_model` is sufficient for inference; intermediate `checkpoint-*` folders are not required for running the saved models. Check that extraction does not create an extra nested parent folder.
+Check that each `best_model/` directly contains `config.json`, weights, and tokenizer files. Intermediate `checkpoint-*` folders are unnecessary for inference.
 
 ## 4. Offline data-processing directories
 
@@ -109,11 +109,11 @@ Reaggregation does **not** discover inputs automatically: `--raw` is a required 
 ## 5. Test the source-only package
 
 ```powershell
-python -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py
+python -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py tests/test_review_provenance.py
 cd frontend
 node test_display_all.mjs
-node test_supervisor_comparison.mjs
-node test_supervisor_four_refinements.mjs
+node test_laptop_comparison.mjs
+node test_comparison_radar_and_summary.mjs
 node test_summary_coverage.mjs
 npm run build
 ```

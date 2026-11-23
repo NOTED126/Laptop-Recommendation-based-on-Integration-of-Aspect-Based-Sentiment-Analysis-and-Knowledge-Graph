@@ -39,9 +39,10 @@ Open http://localhost:5173. Do not place secrets in `VITE_` variables; those val
 
 ```powershell
 cd frontend
+npm ci
 node test_display_all.mjs
-node test_supervisor_comparison.mjs
-node test_supervisor_four_refinements.mjs
+node test_laptop_comparison.mjs
+node test_comparison_radar_and_summary.mjs
 node test_summary_coverage.mjs
 npm run build
 ```

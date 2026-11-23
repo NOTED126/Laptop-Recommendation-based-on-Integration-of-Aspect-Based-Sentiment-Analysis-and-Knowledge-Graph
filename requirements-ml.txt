@@ -1,7 +1,7 @@
 # Offline ATE/ABSA, scraping, canonical aspect mapping and graph research environment.
 # Target Python: 3.11 (author's environment: 3.11.0).
-# These are direct dependencies with versions from the author's 2026-10-16
-# pip freeze. NOT a complete environment lockfile or clean-install validation.
+# Most versions come from the author's 2026-10-16 pip freeze.
+# Accelerate is included for Trainer. This is not a complete environment lockfile.
 #
 # IMPORTANT: Install PyTorch separately FIRST, selecting your operating system
 # and CPU/CUDA build at https://pytorch.org/get-started/locally/ .
@@ -15,6 +15,7 @@ scikit-learn==1.9.1
 matplotlib==3.11.2
 selenium==4.51.0
 transformers==5.19.0
+accelerate>=1.1.0
 neo4j==6.3.1
 python-dotenv==1.2.3
 tabulate==0.10.0

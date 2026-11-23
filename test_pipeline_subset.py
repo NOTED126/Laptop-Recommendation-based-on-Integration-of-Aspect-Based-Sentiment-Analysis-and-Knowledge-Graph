@@ -63,7 +63,7 @@ def sample_reviews_from_file(csv_path, review_column="Review", review_count=10, 
     review_df = df[[column]].copy()
     review_df[column] = review_df[column].map(clean_review_text)
     review_df = review_df[review_df[column] != ""]
-    review_df = review_df.drop_duplicates(subset=[column], keep="first").reset_index(drop=True)
+    review_df = review_df.drop_duplicates(subset=[column], keep="first")
 
     if review_df.empty:
         return laptop, pd.DataFrame(columns=["source_row", "review_text"])
@@ -82,7 +82,7 @@ def print_review_result(laptop, sample_number, source_row, review_text, predicti
     # Print one sampled review and its aspect/sentiment predictions
     print("\n" + "=" * 110)
     print(f"LAPTOP: {laptop}")
-    print(f"SAMPLE REVIEW: {sample_number} | ORIGINAL CSV ROW: {source_row}")
+    print(f"SAMPLE REVIEW: {sample_number} | ORIGINAL CSV DATA ROW: {source_row}")
     print("-" * 110)
     print(review_text)
     print("-" * 110)

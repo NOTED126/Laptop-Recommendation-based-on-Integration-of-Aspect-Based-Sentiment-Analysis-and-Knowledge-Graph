@@ -8,6 +8,7 @@ Source: user-supplied `Program_python_packages(2).txt` (2026-10-16) and Python 3
 |---|---|---|
 | torch | 2.11.0+cu130 | Model training/inference; install separately by platform |
 | transformers | 5.19.0 | Hugging Face DistilBERT models and Trainer |
+| accelerate | >=1.1.0 | Required by Hugging Face Trainer for model training |
 | pandas | 3.0.6 | Dataset and CSV processing |
 | numpy | 2.4.6 | Numerical processing/evaluation |
 | scikit-learn | 1.9.1 | Training splits and metrics |
@@ -18,7 +19,7 @@ Source: user-supplied `Program_python_packages(2).txt` (2026-10-16) and Python 3
 | tabulate | 0.10.0 | Training/evaluation tables |
 | pytest | 9.1.1 | Regression tests |
 
-`requirements-ml.txt` pins only the **non-PyTorch direct dependencies** to match the author's exported versions; use the official PyTorch installation selector before it. Installing `requirements-ml.txt` does **not** install all packages from `pip freeze` by design. Ancillary packages such as `torchaudio`, `torchvision`, Hugging Face transitive libraries, and `accelerate` were not detected as direct imports; `accelerate` in particular did not appear in the freeze even though Trainer may need it on some installations. This is a **reason to run a clean environment integration test** before claiming complete environment reproducibility.
+`requirements-ml.txt` lists the non-PyTorch research dependencies. Most versions reflect the author's environment. Accelerate is listed separately because Transformers checks for it when starting training. Install the PyTorch build that matches your platform using the official selector.
 
 ## Other dependency files
 
@@ -31,5 +32,5 @@ These files intentionally do not impose the author's local GPU-specific PyTorch 
 ## Verification status
 
 - Direct import/version audit: completed against source code and freeze.
-- Frontend and unit regression tests: see `docs/STAGE3_VERIFICATION.md`.
-- Clean `pip install`, CUDA setup, actual training, model loading, and live Neo4j: **not** performed in this release environment. Preserve the author's `Program/` installation as the known working reference.
+- Frontend and Python regression commands: see [Testing and research scope](../README.md#testing-and-research-scope).
+- The dependency list is a Windows Python 3.11 reference. A fresh installation on another platform may require a different PyTorch build.
