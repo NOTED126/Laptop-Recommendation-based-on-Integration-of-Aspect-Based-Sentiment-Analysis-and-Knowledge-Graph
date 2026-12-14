@@ -1,7 +1,6 @@
 # Input data schemas (column names only)
 
-These headers were read from the one example CSV of each type in the user's
-uploaded project. No original customer review text or product data is included.
+These are the expected input headers and selected intermediate CSV schemas. See [research setup](ENVIRONMENT_SETUP.md) for the processing order.
 
 ## Reviews CSV
 
@@ -21,7 +20,7 @@ review_id,sentence_id,window_id,context,aspect,aspect_key,sentiment,mapping_stat
 ```
 
 `mapping_status` is `mapped`, `unmapped`, or `rejected`. The same column is used
-in the raw pipeline outputs, v3 outputs, and correction-work prediction copies.
+in the raw pipeline and v3 outputs.
 
 ## Canonical aspect category CSV
 

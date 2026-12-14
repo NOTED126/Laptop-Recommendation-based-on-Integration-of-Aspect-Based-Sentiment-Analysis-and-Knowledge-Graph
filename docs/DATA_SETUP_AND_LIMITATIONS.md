@@ -1,5 +1,7 @@
 # Dataset and model setup
 
+[Local setup](../README.md#local-application-setup) covers the website and Neo4j imports. [Research setup](ENVIRONMENT_SETUP.md) covers independent model execution and rebuilding the graph CSVs.
+
 ## SemEval-2014 Task 4
 
 Kaggle source used by the project:
@@ -30,20 +32,16 @@ checkpoints are not provided in the public repository.
 
 The project originally used customer reviews and structured specifications for
 30 laptops. **The repository excludes the complete 30-laptop raw dataset**, so
-running `ATE_ABSA_Pipeline.py`, `prepare_review_evidence.py`, and graph
-construction from empty placeholders cannot reproduce the populated graph.
+full review inference and graph reconstruction require additional inputs. With both models installed, `python ATE_ABSA_Pipeline.py` runs built-in examples even without the review dataset.
 
 A compatible existing Neo4j database can support the deployed FastAPI app
-without downloading the training datasets or running DistilBERT. Reconstructing
-such a database from scratch requires separately provided validated final
-artifact CSVs and proper permissions for the underlying review data.
+without downloading the training datasets or running DistilBERT. A new database can be populated from supplied graph and evidence CSVs or from the outputs of the offline pipeline. Match the approved summaries to the scoring snapshot. Share review data only with appropriate permission.
 
 ## Dataset quality and provenance
 
 The official final analysis uses validated corrected ASUS ROG Strix G16 data,
 not the superseded duplicate-source intermediate outputs. The validated final
 artifacts and correction audit are preserved in a private archival copy.
-They are not disguised as uncorrected original scrape results.
 
 ## Output folder structure
 

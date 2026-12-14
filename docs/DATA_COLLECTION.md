@@ -6,6 +6,8 @@ This document explains the **original data-collection implementation** included 
 >
 > **Website access:** Check the site's current terms, access restrictions, and relevant permissions before collecting data. The scripts do not authorize bypassing access controls. Avoid publishing collected third-party customer review text without appropriate redistribution rights.
 
+If you have the supplied dataset or graph CSVs, skip scraping and follow [local setup](../README.md#local-application-setup). Use a separate copy for scraping to avoid overwriting the validated source files.
+
 ## 1. Prerequisites
 
 - Python 3.11 (the author's historical environment used Python 3.11.0).

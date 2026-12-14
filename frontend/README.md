@@ -14,37 +14,29 @@ User interface for the **[Evidence-Aware Laptop Recommendation System](../README
 
 ## Run locally
 
-The backend requires an **already populated Neo4j database**. Run from the repository root in the first PowerShell terminal:
+Start Neo4j and the API using the [local setup guide](../README.md#local-application-setup). In a second PowerShell terminal at the repository root, run the following commands. Install dependencies once per fresh copy or after lockfile changes.
 
 ```powershell
-python -m pip install -r backend/requirements.txt
-Copy-Item backend/.env.example backend/.env
-# Enter your own Neo4j credentials in backend/.env.
-uvicorn backend.app.main:app --reload
+Set-Location frontend
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm.cmd ci
+npm.cmd run dev -- --port 5173 --strictPort
 ```
 
-In another terminal:
-
-```powershell
-cd frontend
-npm ci
-Copy-Item .env.example .env.local
-# For local development, VITE_API_BASE_URL=http://127.0.0.1:8000
-npm run dev
-```
-
-Open http://localhost:5173. Do not place secrets in `VITE_` variables; those values are visible in bundled browser code.
+Use `VITE_API_BASE_URL=http://127.0.0.1:8000` in `frontend/.env.local`. Restart Vite after edits. Open http://localhost:5173. Never put credentials in frontend variables. Product images and retailer links can require internet access.
 
 ## Build and regression tests
 
+Start in a new terminal at the project root. Stop the development server before reinstalling dependencies.
+
 ```powershell
-cd frontend
-npm ci
+Set-Location frontend
+npm.cmd ci
 node test_display_all.mjs
 node test_laptop_comparison.mjs
 node test_comparison_radar_and_summary.mjs
 node test_summary_coverage.mjs
-npm run build
+npm.cmd run build
 ```
 
 The production output is written to `frontend/dist/` and is not committed to Git. Production uses the `VITE_API_BASE_URL` set at build time (`frontend/.env.production` currently contains the deployed API endpoint). Set the Render frontend service's root directory to `frontend` and publish directory to `dist` if deploying as a Static Site.

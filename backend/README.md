@@ -6,20 +6,17 @@ The API serving the **[Evidence-Aware Laptop Recommendation System](../README.md
 
 ## Local setup (PowerShell)
 
-Run from the repository root:
+For a new installation, follow [local setup](../README.md#local-application-setup) to create the virtual environment and populate Neo4j. For a compatible existing graph, use its credentials and skip the imports.
+
+Run the API from the repository root after configuring `backend/.env`.
 
 ```powershell
-python -m pip install -r backend/requirements.txt
-Copy-Item backend/.env.example backend/.env
-# Set YOUR database URI, username, password, database name, and allowed CORS origins.
-uvicorn backend.app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Required values in `backend/.env`: `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`. `CORS_ORIGINS` is a comma-separated list of permitted frontend origins. Use the actual database name for your Neo4j instance, which is not always `neo4j`.
+Set `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` and `NEO4J_DATABASE` to your own instance values. `CORS_ORIGINS` is a comma-separated list of permitted browser origins. Include `http://localhost:5173` for the local interface. Existing environment variables override the file.
 
-- Local API: http://127.0.0.1:8000
-- Interactive API docs: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/api/health
+Open [API docs](http://127.0.0.1:8000/docs). Check [connectivity](http://127.0.0.1:8000/api/health) and confirm [the aspect list](http://127.0.0.1:8000/api/aspects) contains 23 entries before requesting recommendations.
 
 ## Implemented endpoints
 
@@ -33,7 +30,7 @@ Required values in `backend/.env`: `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWOR
 | POST | `/api/recommendations` | Filters and ranks laptop candidates using normalized weights |
 | POST | `/api/recommendations/refine` | Independently verifies the initial shortlist and reranks only its members |
 
-Example recommendation request:
+Example JSON body for `POST /api/recommendations`
 
 ```json
 {
@@ -50,4 +47,4 @@ Recommendation score and evidence confidence are distinct outputs. The backend r
 - `backend/.env` is secret and excluded from Git. Do **not** place credentials in frontend variables.
 - Confirm the database contains the current corrected research artifacts before interpreting its results.
 - Never run graph-import scripts against a production database without confirming the intended target and backup.
-- Deploy the backend with `backend` as the root directory and an appropriate Uvicorn startup command for your Render configuration; see the actual deployment service settings before changing them.
+- Deploy the backend with `backend` as the root directory and `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT` on Render. Configure database settings and the deployed frontend origin in the service environment.

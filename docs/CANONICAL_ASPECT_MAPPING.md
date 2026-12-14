@@ -27,7 +27,9 @@ updated to `mapping_status`.
 
 ## Commands (from the repository root)
 
-```bash
+Use the [research environment](ENVIRONMENT_SETUP.md). If you already have the raw predictions, skip the first command.
+
+```powershell
 python ATE_ABSA_Pipeline.py --reviews-dir reviews --output-dir pipeline_output
 python reaggregate_canonical_aspects_v3.py --raw pipeline_output/raw_aspect_predictions.csv --output-dir pipeline_output_v3
 python recommendation_scoring.py
@@ -53,8 +55,8 @@ artifacts under `pipeline_output/`, `pipeline_output_v3/`,
 `recommendation_scores/`, and `knowledge_graph/`, including the approved summary
 drafts. Then run this command from the repository root:
 
-```bash
+```powershell
 python tools/validate_final_data.py
 ```
 
-The validator checks the expected counts and relationships for that dataset.
+The validator checks the expected counts, graph relationships and summary approvals for that dataset. It also runs the summary importer in read-only mode to catch stale scores.

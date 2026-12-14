@@ -6,7 +6,7 @@ An undergraduate thesis project that combines **DistilBERT-based Aspect Term Ext
 
 Rather than assigning every laptop a single generic review rating, the system estimates sentiment for individual experience aspects—such as **battery life**, **performance**, and **thermal performance**—and explains both the resulting ranking and the amount of review evidence available.
 
-**Project scope:** 30 laptops and 6,000 customer reviews in the research dataset; 24 stored canonical experience aspects, of which 23 are currently selectable for recommendation. These data and model files are **not included** in this source-only release.
+**Project scope.** The study covers 30 laptops and 6,000 customer reviews. The graph stores 24 experience aspects and the interface offers 23. The public GitHub repository omits the research data and model weights.
 
 > **Live demo:** [Open the deployed laptop recommendation website](https://laptop-recommendation-frontend.onrender.com). The deployed frontend requires a compatible populated Neo4j database.
 > **Trained ATE/ABSA models:** See the [model downloads and setup instructions](#2-offline-research-dependencies-and-trained-models).
@@ -64,6 +64,7 @@ flowchart TD
     KG --> N[(Neo4j / AuraDB)]
     O --> EV[Review-to-aspect evidence preparation]
     R --> EV
+    KG --> EV
     EV --> N
     SC --> SUM[Offline generated and approved summaries]
     SUM --> N
@@ -154,36 +155,68 @@ Other retained source modules include the review/specification scrapers and stan
 
 ## Quick start: website
 
-> **Prerequisite:** access to a compatible, **already populated Neo4j graph**. This source-only clone contains neither the complete laptop dataset nor the precomputed graph import CSVs; cloning the repository alone cannot create working recommendation data.
+Choose the path that matches your files. Use Windows PowerShell at the repository root.
 
-These commands are for **Windows PowerShell**. Run backend commands from the repository root. Use Python **3.11** and a current Node.js **20+ LTS** release.
+| Starting point | Instructions |
+|---|---|
+| Prepared graph and evidence CSVs | Follow [Local application setup](#local-application-setup). Include approved drafts and matching scores if you want to restore the optional summaries. |
+| Already populated Neo4j or AuraDB instance | Use your own connection details in [Local application setup](#local-application-setup). Skip the import steps. |
+| Fresh public clone | The data folders are placeholders. To run the website, supply a compatible database or obtain the permitted data files. The [model demo](#2-offline-research-dependencies-and-trained-models) runs separately with the downloaded models. |
+| Rebuild from inputs | Follow the [offline processing sequence](docs/ENVIRONMENT_SETUP.md#4-offline-data-processing-directories) before importing. |
 
-**Terminal 1 — API:**
+The website uses Python 3.11, Node.js with npm and Neo4j. It reads precomputed scores, evidence and optional summaries. It does not require a GPU, model training or a Gemini API key.
+
+After startup, open [the local website](http://localhost:5173) and [API documentation](http://127.0.0.1:8000/docs). Check both [database connectivity](http://127.0.0.1:8000/api/health) and [the 23 selectable aspects](http://127.0.0.1:8000/api/aspects). See the [backend](backend/README.md) and [frontend](frontend/README.md) guides for service-specific instructions.
+
+### Local application setup
+
+Run the PowerShell commands from the project root. Use Python 3.11, Node.js with npm and a running Neo4j instance. A fresh clone contains no graph data. Use a compatible populated database or provide the [required CSV files](#4-prepare-and-populate-neo4j).
+
+**1. Install the application dependencies.** If you already created `.venv`, skip the first line.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend/requirements.txt
-Copy-Item backend/.env.example backend/.env
-# Edit backend/.env with your OWN Neo4j URI, username, password and database.
-uvicorn backend.app.main:app --reload
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt pandas==3.0.6 python-dotenv==1.2.3
+.\.venv\Scripts\python.exe -m pip check
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path frontend/.env.local)) { Copy-Item frontend/.env.example frontend/.env.local }
 ```
 
-The API normally runs at `http://127.0.0.1:8000`. Its interactive OpenAPI documentation is at `http://127.0.0.1:8000/docs`. Use `GET /api/health` to check database connectivity.
+If the Windows launcher is unavailable, use `python -m venv .venv` with Python 3.11. Set `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` and `NEO4J_DATABASE` in `backend/.env`. Use your own Bolt address (for example `bolt://127.0.0.1:7687` for a local instance). Check for environment overrides with `Get-ChildItem Env:NEO4J_* | Select-Object Name` before writing. Include `http://localhost:5173` in `CORS_ORIGINS`. Set `VITE_API_BASE_URL=http://127.0.0.1:8000` in `frontend/.env.local`. Keep database credentials off the frontend.
 
-**Terminal 2 — website:**
+**2. Populate a new, empty database only.** Skip this step if you already have a populated graph. The first two commands write to the configured database. They read the prepared files in `knowledge_graph/data/` and `knowledge_graph/review_evidence/`. Stop if any command fails.
 
 ```powershell
-cd frontend
-npm ci
-Copy-Item .env.example .env.local
-# Keep VITE_API_BASE_URL=http://127.0.0.1:8000 for local development.
-npm run dev
+.\.venv\Scripts\python.exe knowledge_graph/scripts/create_neo4j_graph.py
+.\.venv\Scripts\python.exe knowledge_graph/scripts/import_review_evidence.py
+.\.venv\Scripts\python.exe knowledge_graph/scripts/verify_neo4j_graph.py
+.\.venv\Scripts\python.exe knowledge_graph/scripts/verify_review_evidence.py
 ```
 
-Open `http://localhost:5173`. For a production build, run `npm run build` from `frontend/`.
+Compare the reported counts with [the study totals](#testing-and-research-scope) when using the original study data.
 
-**Never commit** your real `backend/.env`; the frontend must not contain Neo4j passwords. Additional backend and frontend instructions are in [Environment setup](docs/ENVIRONMENT_SETUP.md), [Backend README](backend/README.md), and [Frontend README](frontend/README.md).
+**3. Optionally restore summaries.** For a new graph, provide the matching score CSV and 30 approved drafts described in [Laptop summaries](docs/ENVIRONMENT_SETUP.md#laptop-summaries). Run the first command to check the files. Only after it passes, use the second command, verify the displayed target and type `UPDATE` to confirm.
+
+```powershell
+.\.venv\Scripts\python.exe knowledge_graph/scripts/import_laptop_summaries.py
+.\.venv\Scripts\python.exe knowledge_graph/scripts/import_laptop_summaries.py --apply
+```
+
+**4. Run the API.** Keep this terminal and Neo4j running.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+**5. Start the frontend** in a second terminal at the root. Skip `npm.cmd ci` on later runs unless dependencies changed.
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev -- --port 5173 --strictPort
+```
+
+Open [the local website](http://localhost:5173) and try a recommendation with broad filters. Verify that opening a laptop shows supporting review excerpts for aspects with evidence.
 
 ### API endpoints
 
@@ -214,11 +247,13 @@ See [Data collection instructions](docs/DATA_COLLECTION.md) for exact configurat
 
 ## Datasets, models, and offline pipeline
 
+Commands below assume the project root and an active Python 3.11 virtual environment. Set up the [research dependencies](docs/ENVIRONMENT_SETUP.md#1-local-windows-powershell-setup) first. For a supplied private snapshot, skip steps whose outputs are already present. Work in a separate copy to avoid replacing trained models or validated data.
+
 ### 1. SemEval-2014 training data
 
 Install the offline dependencies in [step 2](#2-offline-research-dependencies-and-trained-models) before running preprocessing or training.
 
-The dataset is **not included** in this repository. Download `archive.zip` from the [Kaggle SemEval-2014 Task 4 dataset](https://www.kaggle.com/datasets/charitarth/semeval-2014-task-4-aspectbasedsentimentanalysis) used in this project. Its required CSV files are in the archive's top level. Copy **only** these two files into the existing `SemEval_2014_dataset/` placeholder:
+If the training files are already supplied, skip the download. The public repository excludes this dataset. Download `archive.zip` from the [Kaggle SemEval-2014 Task 4 dataset](https://www.kaggle.com/datasets/charitarth/semeval-2014-task-4-aspectbasedsentimentanalysis) used in this project. Its required CSV files are in the archive's top level. Copy **only** these two files into the existing `SemEval_2014_dataset/` placeholder:
 
 ```text
 SemEval_2014_dataset/
@@ -236,7 +271,7 @@ This creates `SemEval_2014_dataset/Final_SemEval.csv`, the input expected by bot
 
 ### 2. Offline research dependencies and trained models
 
-For model work, install the correct **PyTorch CPU/CUDA build** from the [official PyTorch selector](https://pytorch.org/get-started/locally/) before installing:
+For model work, follow the [Windows installation commands](docs/ENVIRONMENT_SETUP.md#install-the-research-dependencies). Install the correct **PyTorch CPU/CUDA build** from the [official PyTorch selector](https://pytorch.org/get-started/locally/) before installing:
 
 ```powershell
 python -m pip install -r requirements-ml.txt
@@ -244,7 +279,7 @@ python -m pip install -r requirements-ml.txt
 
 The author's development environment was **Python 3.11.0** with a CUDA-specific PyTorch build. The requirements file includes Accelerate, which both training scripts need for Hugging Face `Trainer`, and lets you install PyTorch separately for your platform. See [Dependency notes](docs/DEPENDENCY_NOTES.md).
 
-Each Google Drive folder contains a file named `best_model.zip`. Download and extract each ZIP into its corresponding model directory:
+If the exports are absent, use the `best_model.zip` downloads below. Extract each archive into its corresponding model directory.
 
 | Model | Extracted path | Download folder |
 |---|---|---|
@@ -255,7 +290,7 @@ Check that each `best_model/` directory directly contains `config.json`, model w
 
 ### 3. Regenerate prediction, canonical aspect mapping and scoring artifacts
 
-**Requires:** the full original 30-laptop review CSVs under `reviews/` and both final trained models above. These full review files are **not** distributed in this repository.
+**Full inference requires** the 30 original review CSVs under `reviews/` and both trained models. If saved raw predictions are available, start with the second command. These full review files are **not** distributed in this repository.
 
 ```powershell
 python ATE_ABSA_Pipeline.py --reviews-dir reviews --output-dir pipeline_output
@@ -267,49 +302,30 @@ python recommendation_scoring.py
 
 ### 4. Prepare and populate Neo4j
 
-**Requires:** validated final aspect scores, the complete original specification CSVs under `specifications/`, and access to a Neo4j database you are authorized to modify.
+If the graph and review-evidence CSVs are supplied, skip both preparation commands. Otherwise, prepare them in this order from the project root.
 
 ```powershell
 python prepare_kg_data.py
-python knowledge_graph/scripts/create_neo4j_graph.py
-```
-
-The first command prepares graph-import CSVs. The second **writes to the configured database**; verify `backend/.env` and your target instance **before running it**, and use a test database for reproduction. Avoid `--clear-existing` unless you intend to erase all existing graph data.
-
-To add review provenance, which requires the original review CSVs and canonical aspect output:
-
-```powershell
 python knowledge_graph/scripts/prepare_review_evidence.py
-python knowledge_graph/scripts/import_review_evidence.py
-python knowledge_graph/scripts/verify_neo4j_graph.py
-python knowledge_graph/scripts/verify_review_evidence.py
 ```
 
-The project's existing laptop summary generation/import workflow operates **offline**, uses approved drafts and source-data hash checks, and is documented in `knowledge_graph/scripts/generate_laptop_summaries.py` and `knowledge_graph/scripts/import_laptop_summaries.py`. Generating new summaries may require an external AI API key; the published recommendation API does not. Do not apply summary imports to a live graph without reviewing the drafts and checking data consistency.
+The first script reads the specification CSVs and aspect scores. The second joins original reviews to the final canonical review records and prepared laptop IDs. See [review evidence](REVIEW_EVIDENCE_README.md) for file names and expected counts.
+
+Follow [local setup](#local-application-setup) to configure an empty database, import both sets of CSVs, verify counts and restore the approved summaries. Verify your target before any database write. Avoid `--clear-existing`, which erases the target graph.
+
+For a **read-only summary check**, run `python knowledge_graph/scripts/import_laptop_summaries.py`. It requires `recommendation_scores/laptop_aspect_scores.csv` and the 30 approved JSON drafts. The [summary workflow](docs/ENVIRONMENT_SETUP.md#laptop-summaries) covers new generation, review and stale evidence.
 
 ## Testing and research scope
 
-Install the [offline and backend Python requirements](docs/ENVIRONMENT_SETUP.md#1-local-windows-powershell-setup) and run `npm ci` in `frontend/` before testing. Run the following from the repository root:
-
-```powershell
-python -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py tests/test_review_provenance.py
-cd frontend
-node test_display_all.mjs
-node test_laptop_comparison.mjs
-node test_comparison_radar_and_summary.mjs
-node test_summary_coverage.mjs
-npm run build
-```
-
-The provenance tests use sample review files and require no saved checkpoints. The summary suite skips when `recommendation_scores/laptop_aspect_scores.csv` is absent. To verify the fixed thesis dataset itself, run `python tools/validate_final_data.py` with the complete validated private artifacts in place. For supported development commands and prerequisites, see [Environment setup](docs/ENVIRONMENT_SETUP.md).
-
-**Dataset and graph size in the validated private research artifacts:** 30 laptops; 6,000 review nodes; 24 stored aspect nodes; 720 laptop–aspect score relationships. The corrected final data and its audit record are held privately, not in this repository.
+- [Python tests and private dataset checks](docs/ENVIRONMENT_SETUP.md#5-test-the-source-only-package) cover recommendation refinement, review identifiers and summary handling. Tests using the private score CSV skip when it is absent.
+- [Frontend tests and build](frontend/README.md#build-and-regression-tests) cover result display, comparison, summaries and evidence.
+- [Local demonstration](#local-application-setup) verifies the populated graph and application. The validated snapshot contains 30 laptops, 24 experience aspects, 720 laptop–aspect scores, 6,000 review nodes and 15,943 review–aspect links. Of the reviews, 5,083 have at least one experience-aspect link.
 
 ## Data availability and limitations
 
 - **SemEval-2014:** Obtain from the linked source, subject to its distribution terms. Only two CSVs are required by the project's existing preprocessing script.
 - **ATE and ABSA model weights:** Available separately on Google Drive as [final model exports](#2-offline-research-dependencies-and-trained-models).
-- **Laptop reviews and specifications:** The complete 30-laptop source datasets are excluded. Consequently, this repository alone does **not** reproduce the populated knowledge graph end-to-end.
+- **Laptop reviews and specifications:** The public clone excludes the complete 30-laptop source datasets. Consequently, this repository alone does **not** reproduce the populated knowledge graph end-to-end.
 - **Neo4j credentials:** Never included. The website requires a populated graph supplied or reconstructed separately.
 - **Review provenance:** Full scraped consumer review text/evidence snippets are not published here; redistribution permissions must be checked before sharing them.
 - **Results interpretation:** Review sentiment and available evidence are not direct performance measurements. The study covers a fixed dataset and product specifications/prices may become outdated.
@@ -318,4 +334,4 @@ The validated final dataset and historical correction/audit materials are retain
 
 ---
 
-**Academic project:** This public repository presents the source code and documentation for an undergraduate Final Year Project on explainable laptop recommendations. The complete original research datasets are not distributed here. **explicit repository license remain pending.**
+**Academic project:** This public repository presents the source code and documentation for an undergraduate Final Year Project on explainable laptop recommendations. The complete original research datasets are not distributed here. An explicit repository license is pending.

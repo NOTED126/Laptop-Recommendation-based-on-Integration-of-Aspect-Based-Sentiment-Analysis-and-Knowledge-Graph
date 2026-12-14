@@ -1,6 +1,6 @@
-# Dependency selection audit — Stage 3
+# Dependency notes
 
-Source: user-supplied `Program_python_packages(2).txt` (2026-10-16) and Python 3.11.0, cross-checked against imports in the actual Stage 2 project. The original `pip freeze` is **not** included in the GitHub source-only package; it is retained by the author in their private research records.
+Use [local setup](../README.md#local-application-setup) for a precomputed website installation. The two CSV importers need `pandas` and `python-dotenv` in addition to `backend/requirements.txt`. The API alone does not run PyTorch. Use [research setup](ENVIRONMENT_SETUP.md) for model work. The versions below describe the original Python 3.11 development environment.
 
 ## Direct offline dependencies
 
@@ -19,12 +19,12 @@ Source: user-supplied `Program_python_packages(2).txt` (2026-10-16) and Python 3
 | tabulate | 0.10.0 | Training/evaluation tables |
 | pytest | 9.1.1 | Regression tests |
 
-`requirements-ml.txt` lists the non-PyTorch research dependencies. Most versions reflect the author's environment. Accelerate is listed separately because Transformers checks for it when starting training. Install the PyTorch build that matches your platform using the official selector.
+`requirements-ml.txt` lists the non-PyTorch research dependencies. Most versions reflect the author's environment. Accelerate is included because Transformers checks for it when starting training. Install the PyTorch build that matches your platform using the official selector.
 
 ## Other dependency files
 
-- `backend/requirements.txt`: existing FastAPI app requirements; preserved **unchanged**, uses supported version ranges.
-- `frontend/package.json` and `frontend/package-lock.json`: npm dependencies; preserved **unchanged**.
+- `backend/requirements.txt`: existing FastAPI app requirements; uses supported version ranges.
+- `frontend/package.json` and `frontend/package-lock.json`: install the locked frontend dependencies with `npm.cmd ci` in `frontend/`.
 - `backend/.python-version`: `3.11` for the backend host, whereas the author's local interpreter was Python `3.11.0`.
 
 These files intentionally do not impose the author's local GPU-specific PyTorch build on the Render backend, which does **not** perform live DistilBERT inference.

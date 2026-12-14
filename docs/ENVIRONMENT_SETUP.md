@@ -1,125 +1,135 @@
-# Python and frontend environment setup (Stage 3)
+# Python and frontend environment setup
 
-This project has **three distinct execution contexts**:
-
-1. The offline Python research scripts: SemEval preprocessing, DistilBERT ATE/ABSA training and inference, canonical aspect mapping, scoring, scraping, and graph generation.
-2. The FastAPI backend: Neo4j-backed API, deployed separately on Render.
-3. The React/Vite frontend: built with npm and deployed separately on Render.
-
-**Target local Python**: 3.11 (author's installed version: **3.11.0**). Run Python commands from the **project root** unless explicitly stated otherwise.
+Use [the local setup guide](../README.md#local-application-setup) for the website, database, API and approved summaries. This guide covers the additional research steps for Windows PowerShell. Run the commands from the **project root** unless stated otherwise. Use a separate working copy for regeneration. Scraping, training, scoring and preparation can replace existing files.
 
 ## 1. Local Windows PowerShell setup
 
-In a **new copy** of this source repository (not the author's existing `Program/` folder):
+Use 64-bit Python 3.11. If the local application guide already created `.venv`, reuse it. Otherwise create it once.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python --version
 ```
 
-### Install PyTorch first (platform-dependent)
+If `py` cannot find Python, check `python --version` and use `python -m venv .venv` with Python 3.11. This guide uses the virtual environment interpreter explicitly. When another page uses `python` alone, activate the environment with `.\.venv\Scripts\Activate.ps1` first or substitute `.\.venv\Scripts\python.exe`.
 
-Go to the [official PyTorch installation selector](https://pytorch.org/get-started/locally/) and choose the appropriate Windows, Python, and CPU or NVIDIA GPU build. Execute the selector's **current** installation command. **Do not assume** that the author's Windows CUDA 13.0 build applies to another computer.
+### Install the research dependencies
 
-The author's original `pip freeze` lists `torch==2.11.0+cu130`, `torchvision==0.26.0+cu130`, and `torchaudio==2.11.0+cu130`. This project directly imports **`torch`**; it does not directly import `torchvision` or `torchaudio`. The latter two are not mandated in `requirements-ml.txt`. If reproducing the author's exact historical environment is important, use a compatible CUDA device and separately preserve the original environment manifest.
-
-Then install the **remaining, directly imported ML/research dependencies**:
+Only the offline model code and tests importing it require PyTorch. For a CPU installation use the following command. For NVIDIA acceleration use a compatible command from the [PyTorch selector](https://pytorch.org/get-started/locally/) with the same virtual environment interpreter.
 
 ```powershell
-python -m pip install -r requirements-ml.txt
-python -m pip check
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-The offline requirements include `accelerate>=1.1.0` for Hugging Face `Trainer`, which both training scripts use. This file is not a complete environment lockfile. Reproducing the historical training results also depends on the model inputs, training settings, and compute environment.
-
-### Install the API dependencies (same environment or a separate backend venv)
+Then install the research and API requirements. The backend package is needed by the recommendation tests. These requirements are a reference environment, not a complete lockfile.
 
 ```powershell
-python -m pip install -r backend/requirements.txt
-Copy-Item backend/.env.example backend/.env
+.\.venv\Scripts\python.exe -m pip install -r requirements-ml.txt -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -c "import torch, transformers, accelerate; print(torch.__version__, transformers.__version__, accelerate.__version__)"
 ```
 
-Edit the new `backend/.env` with **your own** Neo4j URI and credentials. Never commit it. Run the API from the project root:
-
-```powershell
-uvicorn backend.app.main:app --reload
-```
-
-**Important:** a fresh GitHub clone has no populated graph or imported review evidence; the API needs access to a compatible, pre-populated Neo4j instance for real recommendations. Neither the SemEval dataset alone nor downloaded model weights populate that graph.
-
-### Install the frontend dependencies
-
-From a separate PowerShell terminal:
-
-```powershell
-cd frontend
-npm ci
-npm run build
-npm run dev
-```
-
-See `frontend/.env.example` to point the Vite frontend to your backend. The frontend's `VITE_` variables are compiled into client code and must never contain passwords or private tokens.
+For the website alone, use the smaller installation in [local setup](../README.md#local-application-setup). The frontend uses Node.js and npm. Keep Neo4j credentials exclusively on the backend.
 
 ## 2. Place the downloaded SemEval-2014 data
 
-Download the author's [Kaggle source archive](https://www.kaggle.com/datasets/charitarth/semeval-2014-task-4-aspectbasedsentimentanalysis). The verified `archive.zip` contains two **root-level** files needed by the current preprocessing script:
-
-```text
-SemEval_2014_dataset/
-├── Laptop_Train_v2.csv
-├── Restaurants_Train_v2.csv
-└── Final_SemEval.csv       # generated by the next command
-```
-
-Only the first two are downloaded; run from the root to generate the third:
+**Only for training.** Use the supplied files if present. Otherwise obtain the [SemEval-2014 dataset](https://www.kaggle.com/datasets/charitarth/semeval-2014-task-4-aspectbasedsentimentanalysis) and place `Laptop_Train_v2.csv` and `Restaurants_Train_v2.csv` directly under `SemEval_2014_dataset/`.
 
 ```powershell
-python Data_preprocessing.py
+.\.venv\Scripts\python.exe Data_preprocessing.py
 ```
 
-`Data_preprocessing.py` displays Matplotlib plots with `plt.show()`. For unattended execution, those windows may require closing manually or a suitable plotting backend. The training scripts read the generated `Final_SemEval.csv`.
+Close the chart windows as they appear. The original training inputs produce 5,915 rows in `SemEval_2014_dataset/Final_SemEval.csv`. If this final file is already present, training can start directly. Training downloads the base `distilbert-base-uncased` model and tokenizer unless cached. Run only if you intend to replace the saved exports.
+
+```powershell
+.\.venv\Scripts\python.exe ATE_train_model.py
+.\.venv\Scripts\python.exe ABSA_train_model.py
+```
+
+Retraining can produce different predictions. Preserve a separate copy of the original exports and results.
 
 ## 3. Place the final trained models (external Google Drive archives)
 
-Download `best_model.zip` from each of the two folders listed in the [main README](../README.md#2-offline-research-dependencies-and-trained-models). Extract the ATE and ABSA files so the model exports sit in these paths:
+Use supplied exports or the [two model downloads](../README.md#2-offline-research-dependencies-and-trained-models). Each `best_model/` must directly contain `config.json`, the model weights and tokenizer files. Avoid a second nested `best_model/` directory. Intermediate training checkpoints are unnecessary.
 
 ```text
 aspect_extraction/best_model/
 aspect_sentiment/best_model/
 ```
 
-Check that each `best_model/` directly contains `config.json`, weights, and tokenizer files. Intermediate `checkpoint-*` folders are unnecessary for inference.
+Run the built-in examples without retraining or processing the review directory.
+
+```powershell
+.\.venv\Scripts\python.exe ATE_ABSA_Pipeline.py
+```
 
 ## 4. Offline data-processing directories
 
-`ATE_ABSA_Pipeline.py` outputs predictions into `pipeline_output/` by default **when invoked with `--reviews-dir`**. Omitting `--reviews-dir` runs its sample demo rather than processing files. The raw output can then be explicitly passed to the v3 reaggregation script:
+Use the original matched `reviews/*.csv` and `specifications/*.csv` files for all 30 laptops. See [input schemas](SCHEMA_HEADERS.md). Keep source filenames and review identifiers intact. Do not mix snapshots. Collecting new data is optional and cannot guarantee the same results.
+
+Start at the earliest missing output. If you have prepared graph and review evidence files, skip directly to [local setup](../README.md#local-application-setup).
+
+| Step | Script | Required inputs | Output |
+|---|---|---|---|
+| 1 | `ATE_ABSA_Pipeline.py` | Both models and reviews | `pipeline_output/raw_aspect_predictions.csv` |
+| 2 | `reaggregate_canonical_aspects_v3.py` | Saved raw predictions | Canonical review records and experience summaries in `pipeline_output_v3/` |
+| 3 | `recommendation_scoring.py` | `pipeline_output_v3/laptop_experience_aspect_summary_v3.csv` | `recommendation_scores/laptop_aspect_scores.csv` and priors |
+| 4 | `prepare_kg_data.py` | Scores and specifications | Graph CSVs in `knowledge_graph/data/` |
+| 5 | `prepare_review_evidence.py` | Original reviews, `canonical_review_level_aspects_v3.csv` and prepared `laptops.csv` | CSVs in `knowledge_graph/review_evidence/` |
 
 ```powershell
-python ATE_ABSA_Pipeline.py --reviews-dir reviews --output-dir pipeline_output
-python reaggregate_canonical_aspects_v3.py --raw pipeline_output/raw_aspect_predictions.csv --output-dir pipeline_output_v3
-python recommendation_scoring.py
+.\.venv\Scripts\python.exe ATE_ABSA_Pipeline.py --reviews-dir reviews --output-dir pipeline_output
+.\.venv\Scripts\python.exe reaggregate_canonical_aspects_v3.py --raw pipeline_output/raw_aspect_predictions.csv --output-dir pipeline_output_v3
+.\.venv\Scripts\python.exe recommendation_scoring.py
+.\.venv\Scripts\python.exe prepare_kg_data.py
+.\.venv\Scripts\python.exe knowledge_graph/scripts/prepare_review_evidence.py
 ```
 
-These commands require the complete original laptop review CSVs and the two saved models. The source-only release **does not** include that full corpus. Review CSVs must have the expected `Review` column (the inference script supports `--review-column` if different).
+The first command performs full inference. If you already have the saved raw predictions, start at the second command. Preparing CSVs does not populate Neo4j. Use [steps 1–5 of the local guide](../README.md#local-application-setup) for a new database. Use matching summaries or omit that feature while reviewing new output.
 
-Reaggregation does **not** discover inputs automatically: `--raw` is a required command-line argument, and `--output-dir` defaults to `pipeline_output_v3`. Keep `pipeline_output/` for raw model predictions and `pipeline_output_v3/` for v3 canonical aggregation.
+### Laptop summaries
+
+For supplied approved drafts, **start with the dry run**. It recomputes the evidence from `recommendation_scores/laptop_aspect_scores.csv` and checks all 30 drafts against the current hashes, allowed aspects, wording and approvals.
+
+```powershell
+.\.venv\Scripts\python.exe knowledge_graph/scripts/import_laptop_summaries.py
+```
+
+A stale summary means the evidence used to approve the text differs from the current input. Restore the matching score file and drafts from the same validated snapshot or generate and review new drafts. Never edit hashes to bypass the check. Changes to the shared aspect priors can affect every laptop.
+
+**Optional new generation only.** The generator expects 30 laptops and 24 stored aspects per laptop, with 23 selectable aspects. Use an isolated copy. The prepare step refreshes evidence packets. Run the archive step only when replacing outdated drafts. It moves old drafts into the local archive. Existing approved, current drafts can be reused.
+
+```powershell
+.\.venv\Scripts\python.exe knowledge_graph/scripts/generate_laptop_summaries.py --mode prepare
+.\.venv\Scripts\python.exe knowledge_graph/scripts/generate_laptop_summaries.py --mode archive
+```
+
+Generation sends aggregate evidence to Gemini. Use it only if permitted. Set `GEMINI_API_KEY` privately in the current PowerShell environment. Only generation requires this key. Confirm access to the configured model before making requests. If using `--model`, pass the same identifier for archive, generation, recovery and review.
+
+```powershell
+.\.venv\Scripts\python.exe knowledge_graph/scripts/generate_laptop_summaries.py --mode generate --limit 1
+.\.venv\Scripts\python.exe knowledge_graph/scripts/generate_laptop_summaries.py --mode generate
+.\.venv\Scripts\python.exe knowledge_graph/scripts/generate_laptop_summaries.py --mode review
+.\.venv\Scripts\python.exe knowledge_graph/scripts/import_laptop_summaries.py
+```
+
+If generation rejects an output, check the reason and proposal in `knowledge_graph/generated_summaries/rejected/`. After correcting the proposal against the evidence, run the generator with `--mode recover`, then resume generation and review. Confirm each draft only after checking its claims. Once all 30 pass the dry run, use [step 3 of local setup](../README.md#local-application-setup) to import into the intended graph.
 
 ## 5. Test the source-only package
 
+After installing both Python requirement files and PyTorch, run from the root.
+
 ```powershell
-python -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py tests/test_review_provenance.py
-cd frontend
-node test_display_all.mjs
-node test_laptop_comparison.mjs
-node test_comparison_radar_and_summary.mjs
-node test_summary_coverage.mjs
-npm run build
+.\.venv\Scripts\python.exe -m pytest -q tests/test_two_stage_refinement.py tests/test_laptop_summaries.py tests/test_review_provenance.py
 ```
 
-Dataset-dependent summary tests skip while `recommendation_scores/laptop_aspect_scores.csv` is absent. Restore only validated final data before attempting the full suite.
+The summary suite skips when the scoring CSV is missing. The backend refinement tests simulate graph responses. For a full private snapshot with saved predictions, graph files and approved drafts, run the following check. It includes the summary importer in read-only mode.
+
+```powershell
+.\.venv\Scripts\python.exe tools/validate_final_data.py
+```
+
+For the four frontend checks and production build, see the [frontend README](../frontend/README.md#build-and-regression-tests). Use the local application guide to test a real database connection.
 
 ## 6. Redistribution and reproducibility notes
 
-This is source-only code, **not** an independently reproducible release of all 30 laptops' original review corpus or the already populated AuraDB graph. The corrected project artifacts and audit history are retained in a separate private research archive. Do not commit a real `backend/.env`, uploaded review text, local venv, Kaggle archive, model weights, or generated datasets without appropriate permission.
+The public repository omits private datasets, generated outputs, environments and credentials. Include only permitted research files in a private submission. Never include live passwords, API keys or the contents of a personal database configuration.

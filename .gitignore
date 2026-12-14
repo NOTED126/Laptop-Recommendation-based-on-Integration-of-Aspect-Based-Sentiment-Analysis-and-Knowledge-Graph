@@ -59,6 +59,7 @@ frontend/dist/
 /wandb/
 
 # Local archives and environment exports (never publish accidental uploads)
+/EXAMINER_LOCAL_SETUP.md
 /Program_python_packages*.txt
 /archive.zip
 /Thesis code*.zip

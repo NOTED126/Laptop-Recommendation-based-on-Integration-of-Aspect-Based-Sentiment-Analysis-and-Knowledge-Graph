@@ -3,7 +3,7 @@
 This stage adds individual review provenance to the existing thesis knowledge
 graph without changing the recommendation score.
 
-## New graph model
+## Graph model
 
 ```text
 (Laptop)-[:HAS_REVIEW]->(Review)-[:MENTIONS]->(Aspect)
@@ -20,7 +20,7 @@ graph without changing the recommendation score.
 The validated private dataset contains:
 
 - 6,000 original reviews across 30 laptop CSV files
-- 15,943 canonical review-aspect records
+- 15,943 canonical experience-aspect records after excluding 2,851 specification records from 18,794 review–aspect records
 - 5,083 reviews with at least one canonical experience-aspect record
 
 Every canonical review-aspect record joins to its original review using:
@@ -33,6 +33,8 @@ with zero missing joins.
 
 The source `laptop` value also matches the original review `Product` value
 exactly for all joined records.
+
+For a supplied graph snapshot, follow [local setup](README.md#local-application-setup) instead of regenerating CSVs. For regeneration, use the [research environment](docs/ENVIRONMENT_SETUP.md) and run `python` in the activated virtual environment from the project root.
 
 ## Step 1: Prepare evidence
 
@@ -55,9 +57,9 @@ knowledge_graph/review_evidence/
 └── review_evidence_manifest.json
 ```
 
-## Step 2
+## Step 2. Import review evidence
 
-Import into AuraDB:
+First import the base graph with `python knowledge_graph/scripts/create_neo4j_graph.py` in a new database. Confirm the connection points to that same local Neo4j or AuraDB instance before importing evidence.
 
 ```powershell
 python knowledge_graph/scripts/import_review_evidence.py
@@ -65,11 +67,9 @@ python knowledge_graph/scripts/import_review_evidence.py
 
 The script reads the same `backend/.env` used by FastAPI.
 
-It is idempotent: rerunning it uses `MERGE`.
+It uses `MERGE` for the same keys. Importing a different snapshot does not remove obsolete nodes or links. Use a fresh database when changing snapshots.
 
-## Step 3
-
-Verify:
+## Step 3. Verify counts and integrity
 
 ```powershell
 python knowledge_graph/scripts/verify_review_evidence.py

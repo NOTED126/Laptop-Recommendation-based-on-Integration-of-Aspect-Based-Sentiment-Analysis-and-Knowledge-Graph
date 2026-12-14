@@ -1,8 +1,9 @@
-#!/usr/bin/env python3
-"""Read-only consistency checks for this package's finalized CSV artifacts."""
-import csv, json, hashlib
+# Read-only consistency checks for this package's finalized CSV artifacts
+import csv
+import json
+import subprocess
+import sys
 from pathlib import Path
-from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,7 +13,7 @@ def rows(path):
 
 def require(ok, label):
     if not ok: raise AssertionError(label)
-    print("PASS:", label)
+    print("PASS:", label, flush=True)
 
 def main():
     raw = rows("pipeline_output/raw_aspect_predictions.csv")
@@ -43,6 +44,13 @@ def main():
         require((ROOT / path).is_file(), f"Saved manifest exists: {path}")
     approved = list((ROOT / "knowledge_graph/generated_summaries/drafts").glob("*.json"))
     require(len(approved) == 30 and all(json.loads(p.read_text(encoding="utf-8")).get("approved") is True for p in approved), "30 explicitly approved summary drafts")
-    print("STATIC FINAL-DATA CHECKS COMPLETE. Run import_laptop_summaries.py for source-hash and text-policy validation.")
+    # Approval alone cannot detect scores changed after human review.
+    # Reuse the importer in read-only mode so both paths enforce the same rules.
+    subprocess.run(
+        [sys.executable, "-B", str(ROOT / "knowledge_graph/scripts/import_laptop_summaries.py")],
+        cwd=ROOT,
+        check=True,
+    )
+    print("FINAL-DATA CHECKS COMPLETE. Summary hashes and wording verified.")
 
 if __name__ == "__main__": main()
