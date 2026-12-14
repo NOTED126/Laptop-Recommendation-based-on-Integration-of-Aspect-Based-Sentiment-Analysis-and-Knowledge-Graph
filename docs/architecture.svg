@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1104" viewBox="0 0 900 1104" role="img" aria-labelledby="title desc">
+<title id="title">Laptop recommendation architecture</title>
+<desc id="desc">DistilBERT models extract aspects and classify review sentiment. The graph combines scores, review evidence, laptop specifications and approved summaries for the FastAPI service and React website.</desc>
+<rect width="900" height="1104" fill="#f8fafc"/>
+<polyline points="281,72 320,72" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M327 72 l-11 6 l0 -12 Z" fill="#455e77"/>
+<polyline points="573,72 612,72" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M619 72 l-11 6 l0 -12 Z" fill="#455e77"/>
+<polyline points="281,198 320,198" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M327 198 l-11 6 l0 -12 Z" fill="#455e77"/>
+<polyline points="742,113 742,198 580,198" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M573 198 l11 -6 l0 12 Z" fill="#455e77"/>
+<polyline points="450,239 450,264" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M450 271 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="450,353 450,378" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M450 385 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="573,426 612,426" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M619 426 l-11 6 l0 -12 Z" fill="#455e77"/>
+<polyline points="450,587 450,618" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M450 625 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="686,467 686,487 596,487 596,666 580,666" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M573 666 l11 -6 l0 12 Z" fill="#455e77"/>
+<polyline points="450,707 450,758" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M450 765 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="327,426 214,426 214,618" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M214 625 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="102,239 102,618" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M102 625 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="327,666 288,666" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M281 666 l11 -6 l0 12 Z" fill="#455e77"/>
+<polyline points="158,707 158,806 320,806" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M327 806 l-11 6 l0 -12 Z" fill="#455e77"/>
+<polyline points="798,467 798,618" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M798 625 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="742,707 742,806 580,806" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M573 806 l11 -6 l0 12 Z" fill="#455e77"/>
+<polyline points="450,847 450,878" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M450 885 l-6 -11 l12 0 Z" fill="#455e77"/>
+<polyline points="450,967 450,984" fill="none" stroke="#455e77" stroke-width="2.5" stroke-linejoin="round"/><path d="M450 991 l-6 -11 l12 0 Z" fill="#455e77"/>
+<rect id="S" x="35" y="31" width="246" height="82" rx="11" stroke="#83afe5" stroke-width="1.8" fill="#eaf3ff"/>
+<text x="158" y="66" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#173e75">SemEval-2014</text>
+<text x="158" y="92" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#173e75">Training CSV files</text>
+<rect id="P" x="327" y="31" width="246" height="82" rx="11" stroke="#8aa2ba" stroke-width="1.8" fill="#ffffff"/>
+<text x="450" y="66" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Preprocess</text>
+<text x="450" y="92" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">training data</text>
+<rect id="T" x="619" y="31" width="246" height="82" rx="11" stroke="#8aa2ba" stroke-width="1.8" fill="#ffffff"/>
+<text x="742" y="66" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Train DistilBERT</text>
+<text x="742" y="92" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">ATE and ABSA models</text>
+<rect id="R" x="35" y="157" width="246" height="82" rx="11" stroke="#83afe5" stroke-width="1.8" fill="#eaf3ff"/>
+<text x="158" y="192" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#173e75">Best Buy reviews</text>
+<text x="158" y="218" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#173e75">Customer review CSVs</text>
+<rect id="I" x="327" y="157" width="246" height="82" rx="11" stroke="#8aa2ba" stroke-width="1.8" fill="#ffffff"/>
+<text x="450" y="192" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Run ATE and ABSA</text>
+<text x="450" y="218" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Offline inference</text>
+<rect id="RAW" x="327" y="271" width="246" height="82" rx="11" stroke="#4caaa0" stroke-width="1.8" fill="#e4f6f4"/>
+<text x="450" y="306" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#0c504c">Raw predictions</text>
+<text x="450" y="332" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#0c504c">pipeline_output</text>
+<rect id="O" x="327" y="385" width="246" height="82" rx="11" stroke="#4caaa0" stroke-width="1.8" fill="#e4f6f4"/>
+<text x="450" y="420" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#0c504c">Canonical mapping</text>
+<text x="450" y="446" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#0c504c">pipeline_output_v3</text>
+<rect id="SC" x="619" y="385" width="246" height="82" rx="11" stroke="#4caaa0" stroke-width="1.8" fill="#e4f6f4"/>
+<text x="742" y="420" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#0c504c">Score aspects</text>
+<text x="742" y="446" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#0c504c">recommendation_scores</text>
+<rect id="SP" x="327" y="505" width="246" height="82" rx="11" stroke="#83afe5" stroke-width="1.8" fill="#eaf3ff"/>
+<text x="450" y="540" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#173e75">Best Buy laptops</text>
+<text x="450" y="566" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#173e75">Specification CSVs</text>
+<rect id="EV" x="35" y="625" width="246" height="82" rx="11" stroke="#8aa2ba" stroke-width="1.8" fill="#ffffff"/>
+<text x="158" y="660" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Prepare review</text>
+<text x="158" y="686" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">evidence</text>
+<rect id="KG" x="327" y="625" width="246" height="82" rx="11" stroke="#8aa2ba" stroke-width="1.8" fill="#ffffff"/>
+<text x="450" y="660" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Prepare graph</text>
+<text x="450" y="686" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">CSV files</text>
+<rect id="SUM" x="619" y="625" width="246" height="82" rx="11" stroke="#8aa2ba" stroke-width="1.8" fill="#ffffff"/>
+<text x="742" y="660" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">Generate and approve</text>
+<text x="742" y="686" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#15334c">laptop summaries</text>
+<rect id="N" x="327" y="765" width="246" height="82" rx="11" stroke="#153955" stroke-width="1.8" fill="#153955"/>
+<text x="450" y="800" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Neo4j / AuraDB</text>
+<text x="450" y="826" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#ffffff">Knowledge graph</text>
+<rect id="API" x="327" y="885" width="246" height="82" rx="11" stroke="#a29bdc" stroke-width="1.8" fill="#f0edff"/>
+<text x="450" y="920" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#392c77">FastAPI</text>
+<text x="450" y="946" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#392c77">Recommendation API</text>
+<rect id="UI" x="327" y="991" width="246" height="82" rx="11" stroke="#a29bdc" stroke-width="1.8" fill="#f0edff"/>
+<text x="450" y="1026" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#392c77">React and Vite</text>
+<text x="450" y="1052" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#392c77">Web application</text>
+<rect x="51.5" y="305" width="101" height="26" fill="#f8fafc"/>
+<text x="102" y="323" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#354f69">Review text</text>
+<rect x="152.0" y="524" width="124" height="26" fill="#f8fafc"/>
+<text x="214" y="542" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#354f69">Aspect records</text>
+<rect x="739.0" y="537" width="118" height="26" fill="#f8fafc"/>
+<text x="798" y="555" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#354f69">Aspect scores</text>
+<rect x="707.0" y="143" width="70" height="26" fill="#f8fafc"/>
+<text x="742" y="161" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#354f69">Models</text>
+<rect x="87.5" y="744" width="141" height="26" fill="#f8fafc"/>
+<text x="158" y="762" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#354f69">Review evidence</text>
+<rect x="684.0" y="744" width="116" height="26" fill="#f8fafc"/>
+<text x="742" y="762" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#354f69">Approved text</text>
+</svg>
