@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   getAspectEvidence,
-  getAspects,
-  getFilters,
-  getHealth,
   getLaptop,
   getRecommendations,
+  loadInitialData,
   refineRecommendations,
 } from "./api";
 import ComparisonPanel from "./ComparisonPanel";
@@ -126,6 +124,8 @@ function App() {
   const [compareOpen, setCompareOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
+  const [connectionAttempt, setConnectionAttempt] = useState(0);
+  const [connectionError, setConnectionError] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchPhase, setSearchPhase] = useState("initial");
   const [searchSlow, setSearchSlow] = useState(false);
@@ -134,17 +134,22 @@ function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([getHealth(), getAspects(), getFilters()])
-      .then(([h, a, f]) => {
-        setHealth(h);
-        setAspects(a.filter((aspect) => !RETIRED_ASPECT_IDS.has(aspect.aspect_id)));
-        setFilterOptions(f);
+    const controller = new AbortController();
+    loadInitialData(controller.signal)
+      .then(({ health, aspects, filters }) => {
+        if (controller.signal.aborted) return;
+        setHealth(health);
+        setAspects(aspects.filter((aspect) => !RETIRED_ASPECT_IDS.has(aspect.aspect_id)));
+        setFilterOptions(filters);
       })
-      .catch((err) => {
-        setError(`Could not load backend data: ${err.message}`);
+      .catch(() => {
+        if (!controller.signal.aborted) setConnectionError(true);
       })
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [connectionAttempt]);
 
   // Show progress while the request is pending
   // Mention possible server wake-up after a delay
@@ -453,13 +458,39 @@ function App() {
     }
   }
 
-  if (loading) {
+  if (loading || connectionError) {
     return (
-      <div className="loading">
-        <div className="spinner" />
-        <p>Connecting to FastAPI and AuraDB…</p>
-        {initialConnectionSlow && <p className="loading-slow-note">The recommendation server may be waking after inactivity. Please wait; if this does not finish, refresh to retry.</p>}
-      </div>
+      <main className="loading">
+        {loading && <div className="spinner" aria-hidden="true" />}
+        <div className="loading-slow-note" role="status">
+          {loading ? (
+            <>
+              <p>Connecting to the recommendation server…</p>
+              {initialConnectionSlow && (
+                <p>
+                  The server may be waking up. This page will retry automatically.
+                </p>
+              )}
+            </>
+          ) : (
+            <p>The recommendation server is unavailable. Please try again in a moment.</p>
+          )}
+        </div>
+        {connectionError && !loading && (
+          <button
+            className="primary"
+            type="button"
+            onClick={() => {
+              setConnectionError(false);
+              setInitialConnectionSlow(false);
+              setLoading(true);
+              setConnectionAttempt((attempt) => attempt + 1);
+            }}
+          >
+            Try again
+          </button>
+        )}
+      </main>
     );
   }
 
