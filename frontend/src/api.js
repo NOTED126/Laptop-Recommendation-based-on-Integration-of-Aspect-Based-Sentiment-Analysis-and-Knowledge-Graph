@@ -51,6 +51,8 @@ export const getHealth = (signal) => request("/api/health", { signal });
 export const getAspects = (signal) => request("/api/aspects", { signal });
 export const getFilters = (signal) => request("/api/filters", { signal });
 
+const STARTUP_TIMEOUT_MS = 240000;
+const STARTUP_REQUEST_TIMEOUT_MS = 75000;
 const STARTUP_RETRY_DELAYS_MS = [4000, 8000, 16000, 24000];
 
 function waitForRetry(delayMs, signal) {
@@ -59,7 +61,7 @@ function waitForRetry(delayMs, signal) {
     const timer = setTimeout(() => {
       signal.removeEventListener("abort", cancel);
       resolve();
-    }, Math.min(delayMs, 130000));
+    }, Math.min(delayMs, STARTUP_TIMEOUT_MS));
     function cancel() {
       clearTimeout(timer);
       reject(signal.reason);
@@ -69,16 +71,17 @@ function waitForRetry(delayMs, signal) {
 }
 
 export async function loadInitialData(signal) {
-  const startupSignal = AbortSignal.any([signal, AbortSignal.timeout(130000)]);
+  const startupSignal = AbortSignal.any([signal, AbortSignal.timeout(STARTUP_TIMEOUT_MS)]);
   // Let React development mode cancel the first effect before any request is sent.
   await Promise.resolve();
+  // Retry until the shared deadline, even if Render returns errors immediately.
   for (let attempt = 0; ; attempt += 1) {
     startupSignal.throwIfAborted();
     const attemptController = new AbortController();
     const attemptSignal = AbortSignal.any([
       startupSignal,
       attemptController.signal,
-      AbortSignal.timeout(18000),
+      AbortSignal.timeout(STARTUP_REQUEST_TIMEOUT_MS),
     ]);
 
     let delay;
@@ -93,10 +96,12 @@ export async function loadInitialData(signal) {
       ]);
       return { health, aspects, filters };
     } catch (error) {
-      const backoff = STARTUP_RETRY_DELAYS_MS[attempt];
+      const backoff = STARTUP_RETRY_DELAYS_MS[
+        Math.min(attempt, STARTUP_RETRY_DELAYS_MS.length - 1)
+      ];
       const permanentError = error.status >= 400 && error.status < 500 &&
         error.status !== 408 && error.status !== 429;
-      if (startupSignal.aborted || backoff === undefined || permanentError) throw error;
+      if (startupSignal.aborted || permanentError) throw error;
       delay = Math.max(backoff, error.retryAfterMs || 0);
     } finally {
       // Stop any parallel startup request that is still pending before a retry.

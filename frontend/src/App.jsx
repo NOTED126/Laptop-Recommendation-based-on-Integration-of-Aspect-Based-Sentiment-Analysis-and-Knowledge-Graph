@@ -468,7 +468,8 @@ function App() {
               <p>Connecting to the recommendation server…</p>
               {initialConnectionSlow && (
                 <p>
-                  The server may be waking up. This page will retry automatically.
+                  The server may be waking up. Keep this page open while it retries
+                  automatically for up to four minutes.
                 </p>
               )}
             </>
